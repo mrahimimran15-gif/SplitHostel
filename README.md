@@ -74,14 +74,6 @@ Leaving a room deletes that person's logs and shared devices. The combined billi
 
 The app seeds a ready-to-use room automatically on first startup when `DEMO_MODE=true` (the default). It creates three demo users, a shared AC and fans, personal devices, 30 rolling days of dated usage logs, and sample electricity/Wi-Fi/gas bills. The seed is idempotent: restarting the app does not duplicate the room or its history. If the database is wiped by the host, the demo room is rebuilt on the next startup.
 
-**Demo room code:** `DEMO3R`  
-**Shared password:** `DemoRoom2026!`
-
-| Roommate | Login email | Password |
-|---|---|---|
-| Ayaan 😎 | `demo1@splithostel.demo` | `DemoRoom2026!` |
-| Mina 🪩 | `demo2@splithostel.demo` | `DemoRoom2026!` |
-| Zain 🎧 | `demo3@splithostel.demo` | `DemoRoom2026!` |
 
 Open each account in a separate browser profile or device (or separate tabs; sessions are stored per tab). Changes to profiles, appliances, usage, and bills are picked up by other open sessions within about four seconds when the page is visible. This is polling, not instant WebSocket push.
 
