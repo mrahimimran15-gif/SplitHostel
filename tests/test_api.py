@@ -1,6 +1,7 @@
 """API tests. Run from the project folder with: python -m pytest -q"""
 import os, sys, tempfile
 os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(), "test.db")
+os.environ["SECRET_KEY"] = "test-only-secret-key-at-least-32-bytes-long"
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import pytest
 from fastapi.testclient import TestClient
@@ -139,3 +140,110 @@ def test_leaving_room_hands_over_admin(c):
     assert summ(c, H["l2"])["room"]["is_admin"] is True
     c.post("/api/rooms/leave", headers=H["l2"])
     assert c.get("/api/summary?month=2026-12", headers=H["l2"]).status_code == 400
+
+
+def test_builtin_demo_room_has_three_users_and_30_days(c):
+    credentials = [
+        ("demo1@splithostel.demo", "Ayaan"),
+        ("demo2@splithostel.demo", "Mina"),
+        ("demo3@splithostel.demo", "Zain"),
+    ]
+    headers = []
+    for email, _ in credentials:
+        r = c.post("/api/login", json={"email": email, "password": "DemoRoom2026!"})
+        assert r.status_code == 200
+        headers.append({"Authorization": "Bearer " + r.json()["token"]})
+    s = c.get("/api/summary?month=" + __import__("datetime").date.today().strftime("%Y-%m"), headers=headers[0]).json()
+    assert s["room"]["code"] == "DEMO3R"
+    assert {m["name"] for m in s["members"]} == {"Ayaan", "Mina", "Zain"}
+    assert len(c.get("/api/appliances", headers=headers[1]).json()) >= 3
+    db = main.sqlite3.connect(main.DB)
+    try:
+        days = db.execute("SELECT COUNT(DISTINCT day) FROM usage WHERE user_id IN (SELECT id FROM users WHERE room_id=(SELECT id FROM rooms WHERE code='DEMO3R'))").fetchone()[0]
+    finally:
+        db.close()
+    assert days == 30
+
+
+def test_shared_appliance_selected_members_only_and_billing(c):
+    H = make_room(c, ["owner", "roommate", "excluded"])
+    member_ids = ids(c, H["owner"])
+    payload = {"name": "Shared AC", "watts": 1000, "qty": 1, "hours": 1,
+               "shared": True, "member_ids": [member_ids["roommate"]]}
+    assert c.post("/api/appliances", json=payload, headers=H["owner"]).status_code == 200
+    owner_apps = c.get("/api/appliances", headers=H["owner"]).json()
+    roommate_apps = c.get("/api/appliances", headers=H["roommate"]).json()
+    excluded_apps = c.get("/api/appliances", headers=H["excluded"]).json()
+    ac = owner_apps[0]
+    assert set(ac["member_ids"]) == {member_ids["owner"], member_ids["roommate"]}
+    assert len(roommate_apps) == 1
+    assert excluded_apps == []
+
+    log = {"appliance_id": ac["id"], "day": "2026-12-05", "hours": 6, "start": "18:00"}
+    assert c.post("/api/usage", json=log, headers=H["owner"]).status_code == 200
+    assert c.post("/api/usage", json=log, headers=H["roommate"]).status_code == 200
+    assert c.post("/api/usage", json=log, headers=H["excluded"]).status_code == 404
+
+    # 12 kWh total logged (both users logged 6h); 6 kWh allocated to each selected member.
+    s = summ(c, H["owner"])
+    kwh = {m["name"]: m["kwh"] for m in s["members"]}
+    assert kwh["owner"] == pytest.approx(6.0)
+    assert kwh["roommate"] == pytest.approx(6.0)
+    assert kwh["excluded"] == pytest.approx(0.0)
+
+    ids_by_name = {m["name"]: m["id"] for m in s["members"]}
+    assert c.post("/api/bills", json={"type": "Electricity", "amount": 600,
+        "units": 12, "paid_by": ids_by_name["owner"], "month": "2026-12"}, headers=H["owner"]).status_code == 200
+    billed = summ(c, H["owner"])
+    owed = {m["name"]: m["owed"] for m in billed["members"]}
+    assert owed["owner"] == pytest.approx(300.0)
+    assert owed["roommate"] == pytest.approx(300.0)
+    assert owed["excluded"] == pytest.approx(0.0)
+    assert sum(owed.values()) == pytest.approx(600.0)
+
+
+def test_shared_member_ids_reject_other_room_users(c):
+    H = make_room(c, ["group_owner", "group_member"])
+    outsider = signup(c, "outside")
+    assert c.post("/api/appliances", json={"name": "AC", "watts": 1000, "qty": 1,
+        "hours": 1, "shared": True, "member_ids": [999999]}, headers=H["group_owner"]).status_code == 400
+    # A real user ID from another room is rejected as well.
+    outsider_id = c.get("/api/me", headers=outsider).json()["id"]
+    assert c.post("/api/appliances", json={"name": "AC", "watts": 1000, "qty": 1,
+        "hours": 1, "shared": True, "member_ids": [outsider_id]}, headers=H["group_owner"]).status_code == 400
+
+
+@pytest.mark.parametrize("mode", ["slab", "tou", "both"])
+def test_selected_sharing_group_billing_balances_in_all_tariff_modes(c, mode):
+    H = make_room(c, [f"{mode}_owner", f"{mode}_partner", f"{mode}_outsider"])
+    i = ids(c, H[f"{mode}_owner"])
+    assert c.post("/api/appliances", json={"name": "Pair AC", "watts": 1000, "qty": 1,
+        "hours": 1, "shared": True, "member_ids": [i[f"{mode}_partner"]]}, headers=H[f"{mode}_owner"]).status_code == 200
+    aid = c.get("/api/appliances", headers=H[f"{mode}_owner"]).json()[0]["id"]
+    assert c.post("/api/usage", json={"appliance_id": aid, "day": "2026-12-06", "hours": 2,
+        "start": "18:00"}, headers=H[f"{mode}_owner"]).status_code == 200
+    config = {"name": "R", "phase": 1, "mode": mode, "off_rate": 20, "peak_rate": 40,
+              "ps": 17, "pe": 21, "slabs": "100:20,9999:40", "days": 30, "peak_extra": 7}
+    assert c.put("/api/room", json=config, headers=H[f"{mode}_owner"]).status_code == 200
+    assert c.post("/api/bills", json={"type": "Electricity", "amount": 200, "units": 2,
+        "paid_by": i[f"{mode}_owner"], "month": "2026-12"}, headers=H[f"{mode}_owner"]).status_code == 200
+    s = summ(c, H[f"{mode}_owner"])
+    owed = {m["name"]: m["owed"] for m in s["members"]}
+    assert owed[f"{mode}_owner"] == pytest.approx(100)
+    assert owed[f"{mode}_partner"] == pytest.approx(100)
+    assert owed[f"{mode}_outsider"] == pytest.approx(0)
+    assert sum(owed.values()) == pytest.approx(200)
+
+
+def test_selected_shared_member_leaving_room_removes_their_access(c):
+    H = make_room(c, ["leaver_owner", "leaver_member", "leaver_other"])
+    i = ids(c, H["leaver_owner"])
+    c.post("/api/appliances", json={"name": "Pair fan", "watts": 75, "qty": 1,
+        "hours": 1, "shared": True, "member_ids": [i["leaver_member"]]}, headers=H["leaver_owner"])
+    aid = c.get("/api/appliances", headers=H["leaver_owner"]).json()[0]["id"]
+    assert len(c.get("/api/appliances", headers=H["leaver_member"]).json()) == 1
+    c.post("/api/rooms/leave", headers=H["leaver_member"])
+    assert c.get("/api/appliances", headers=H["leaver_other"]).json() == []
+    assert c.get("/api/appliances", headers=H["leaver_owner"]).json()[0]["shared"] == 0
+    assert c.post("/api/usage", json={"appliance_id": aid, "day": "2026-12-07", "hours": 1},
+                  headers=H["leaver_other"]).status_code == 404
