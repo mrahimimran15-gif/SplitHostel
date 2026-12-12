@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SplitHostel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E⚡%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ff;--ink:#11122b;--card:#fff;--blue:#3347ff;--y:#ffe94a;--p:#ff7ab6;--m:#6cf2c2;--mut:#5c5f85;--line:#11122b}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0e22;--ink:#f1f2ff;--card:#191b3a;--mut:#9a9dc8;--line:#f1f2ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;padding-bottom:90px}
+h1,h2,h3,.big{font-family:"Bricolage Grotesque","DM Sans",sans-serif;margin:0}
+#app{max-width:720px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.logo{font:800 24px "Bricolage Grotesque";letter-spacing:-.5px}
+.sec{margin:26px 0 10px;font-size:20px}.mut{color:var(--mut);font-size:14px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;overflow-x:auto}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{border-radius:18px;padding:14px;color:#11122b}.tile b{display:block;font:800 26px "Bricolage Grotesque"}
+.tile:first-child{background:var(--y)}.tile:nth-child(2){background:var(--p)}.tile:nth-child(3){background:var(--m);grid-column:1/3;border-radius:28px 12px 28px 12px}
+.bub{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:flex-end;padding:8px 0}.bub div{text-align:center;font-size:13px;max-width:110px}
+.av{display:inline-grid;place-items:center;border-radius:50%;border:2px solid #11122b;line-height:1;flex:none}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 10px}
+input,select{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.r{display:flex;gap:10px}.r>*{flex:1;min-width:0}
+button{font:700 15px "DM Sans";cursor:pointer;border:2px solid #11122b;border-radius:999px;padding:10px 18px;background:var(--blue);color:#fff}
+button:active{transform:translateY(2px)}button.alt{background:var(--y);color:#11122b}button.ghost{background:none;color:var(--ink);border-color:var(--line)}button.sm{padding:4px 11px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.emo{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.emo button{background:var(--bg);padding:4px 8px;font-size:22px;border-radius:14px;border-width:2px}.emo button.on{background:var(--y);border-color:#11122b}
+.sw{width:30px;height:30px;padding:0;border-radius:50%}.sw.on{outline:3px solid var(--ink);outline-offset:2px}
+.hrs{display:flex;gap:2px;height:110px;align-items:flex-end}.hrs div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;font-size:10px;color:var(--mut)}
+.hrs i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}.hrs i.pk{background:var(--p)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:2px dashed color-mix(in srgb,var(--line) 20%,transparent)}.row:first-child{border:0}.row .g{flex:1;min-width:0}
+.bar{height:10px;border-radius:6px;background:var(--blue);margin-top:4px}
+.neg{color:#e0356f}.pos{color:#0c9d6b}.warn{background:var(--y);color:#11122b;border-radius:14px;padding:10px 12px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:2px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--line)}
+nav button{flex:1;max-width:110px;background:none;color:var(--ink);border:0;padding:6px 2px;font-size:12px;border-radius:14px}nav button span{display:block;font-size:22px}nav button.on{background:var(--y);color:#11122b}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;display:none}
+.auth{margin-top:8vh}.auth h1{font-size:44px;line-height:1;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EM=['😎','🤖','👻','🦄','🐸','🍕','🔥','🧋','🐱','🐼','🦊','🎮','🎧','📚','☕','🥭','🛵','⚡','🧢','🪩','🍉','🐯','🦖','🌶️'],CO=['#FFE94A','#FF7AB6','#6CF2C2','#8FA2FF','#FF9F5A','#C9A7FF'];
+const CAT=[["Ceiling fan",75],["Pedestal fan",60],["Air cooler",150],["Split AC 1.5 ton",1500],["Electric heater",1500],["Gaming PC",400],["Laptop",65],["Iron",1000],["Microwave",1200],["Kettle",1500],["Water dispenser",500],["Fridge",150],["Washing machine",500],["TV",100],["Phone charger",10],["LED bulb",10],["Electric geyser",2000],["Something else",100]];
+const BT=['Electricity','Gas','Wi-Fi','Water','Groceries','Maintenance','Other'];
+const hl=h=>(h%12||12)+(h<12?' AM':' PM'),PK=n=>'Rs '+Math.round(n).toLocaleString('en-PK');
+const GV=m=>({g_slab:m!='tou',g_rates:m=='tou',g_hours:m!='slab',g_extra:m=='both'}),dsp=(m,g)=>GV(m)[g]?'':'display:none';
+const HELP={slab:'The price per unit goes up as the room’s total units for the month go up. The hour of the day does not matter.',tou:'The price per unit depends on the hour it was used. Peak window units cost the peak rate, all other hours cost the off-peak rate.',both:'Slabs set the base price from the room’s total units, and every unit used inside the peak window costs extra on top.'};
+const TD=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const S={tab:'home',mo:TD().slice(0,7),tok:sessionStorage.getItem('t'),signup:false,emo:'😎',col:'#FFE94A'};
+const opt=(a,s)=>a.map(([v,l])=>`<option value="${esc(v)}"${v==s?' selected':''}>${esc(l)}</option>`).join('');
+const HO=[...Array(24).keys()].map(h=>[h,hl(h)]);
+const av=(m,s=44)=>`<span class=av style="width:${s}px;height:${s}px;font-size:${s*.55}px;background:${esc(m.color)}">${esc(m.emoji)}</span>`;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+async function api(p,m='GET',b){const r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.tok},body:b?JSON.stringify(b):undefined});
+ const j=await r.json().catch(()=>({}));if(r.status==401&&S.tok){out();throw 0}if(!r.ok)throw new Error(typeof j.detail=='string'?j.detail:Array.isArray(j.detail)?j.detail[0].loc.slice(1).join(' ')+': '+j.detail[0].msg:'Server error '+r.status);return j}
+const go=async(f,ok)=>{try{await f();if(ok)toast(ok);await load()}catch(e){if(e)toast(e.message)}};
+function out(){sessionStorage.removeItem('t');S.tok=null;S.d=null;draw()}
+async function load(){if(!S.tok)return draw();S.me=await api('/me');S.emo=S.me.emoji;S.col=S.me.color;S.d=S.me.room_id?await api('/summary?month='+S.mo):null;S.apps=await api('/appliances');S.use=await api('/usage?month='+S.mo);draw()}
+function emoPick(){return `<div class=emo>${EM.map(e=>`<button type=button data-a=emo data-v="${e}" class="${S.emo==e?'on':''}">${e}</button>`).join('')}</div>`}
+const authView=()=>`<div class=auth><h1>Split the bill,<br>not the friendship.</h1><p class=mut>Fair electricity and utility splits for your hostel room.</p><div class=box>
+${S.signup?`<label>Your name<input id=nm maxlength=30></label><b>Pick your face</b>${emoPick()}`:''}
+<label>Email<input id=em type=email autocomplete=email></label><label>Password<input id=pw type=password minlength=6 autocomplete=current-password></label>
+<div class=r><button data-a=auth>${S.signup?'Create account':'Log in'}</button><button class=ghost data-a=flip>${S.signup?'I have an account':'I’m new here'}</button></div></div></div>`;
+const roomView=()=>`<div class=auth><h1>Hey ${esc(S.me.name)} ${esc(S.me.emoji)}</h1><p class=mut>Start a room for your hostel, or join your roommates with their code.</p>
+<div class=box><label>Room name<input id=rn placeholder="Block B, Room 12"></label><button data-a=mk>Create room</button></div>
+<div class=box><label>Invite code<input id=jc maxlength=6></label><button class=alt data-a=jn>Join room</button></div><button class=ghost data-a=out>Log out</button></div>`;
+const V={
+home(d){const mx=Math.max(...d.members.map(m=>m.kwh),1),mh=Math.max(...d.hourly,1),me=d.members.find(m=>m.id==d.me),bal=me.paid-me.owed,R=d.room;
+ return `<h2>Who’s running the meter?</h2><p class=mut>Bigger bubble, more units this month.</p><div class=bub>${d.members.map(m=>`<div>${av(m,64+90*m.kwh/mx)}<br>${esc(m.name)}</div>`).join('')}</div>
+<div class=tiles><div class=tile>Meter total<b>${d.T.toFixed(0)} kWh</b>${d.has_bill?'from your bill':'from the usage you logged'}</div><div class=tile>Your electricity<b>${PK(me.own)}</b>${d.has_bill?'matches the real bill':'estimate'}</div>
+<div class=tile>${bal<0?'You owe the crew':'The crew owes you'}<b>${PK(Math.abs(bal))}</b>for ${esc(S.mo)}</div></div>
+<h3 class=sec>When the units get used</h3><div class=box><div class=hrs>${d.hourly.map((x,k)=>`<div title="${hl(k)}: ${x.toFixed(1)} kWh"><i class="${R.mode!='slab'&&(R.ps<R.pe?k>=R.ps&&k<R.pe:k>=R.ps||k<R.pe)?'pk':''}" style="height:${x/mh*100}%"></i>${k%3?'&nbsp;':k}</div>`).join('')}</div>
+${R.mode!='slab'?`<p class=mut>Pink bars are peak hours, ${hl(R.ps)} to ${hl(R.pe)}.</p>`:''}${d.max_kw>d.cap_kw?`<div class=warn>Your busiest hour pulls about ${d.max_kw.toFixed(1)} kW, over what a ${R.phase}-phase meter handles comfortably (${d.cap_kw} kW). Stagger the heavy stuff.</div>`:`<p class=mut>Busiest hour: ${d.max_kw.toFixed(1)} kW on a ${R.phase}-phase meter.</p>`}</div>
+<h3 class=sec>Tariff</h3><div class=box>${R.mode!='tou'?d.ladder.map(s=>`<div class=row><div class=g><b>${s.lo} to ${s.hi>=9999?'and up':s.hi} units</b><div class=bar style="width:${Math.min(100,s.used/Math.max(...d.ladder.map(x=>x.hi>=9999?d.T:x.hi-x.lo+1),1)*100)}%"></div></div><span>Rs ${s.rate} per unit</span></div>`).join('')+(R.mode=='both'?`<p class=mut>Units used in the peak window (${hl(R.ps)} to ${hl(R.pe)}) cost Rs ${R.peak_extra} extra each.</p>`:''):`<p>Off-peak Rs ${R.off_rate} per unit, peak Rs ${R.peak_rate} per unit.</p>`}</div>`},
+devices(d){const f=m=>`${Math.floor(m/60)}h ${m%60}m`,hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+return `<h2>My devices</h2><p class=mut>Add each device once. Then log the days you really used it, because usage changes from day to day.</p>
+<div class=box><label>Device<select id=cat>${opt(CAT.map(c=>[c[0],c[0]+' ('+c[1]+' W)']))}</select></label>
+<div class=r><label>Name on the list<input id=an placeholder="optional"></label><label>Watts<input id=aw type=number value=75 min=1></label><label>How many<input id=aq type=number value=1 min=1></label></div>
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id=ash type=checkbox style="width:auto;margin:0"> Shared by the whole room (AC, fan, fridge). Its units are split equally.</label><b>Usual use on a day</b><p class=mut>This only pre-fills the Log today button. It is never counted on its own.</p>
+<div class=r><label>Hours<input id=ah type=number min=0 max=24 value=2></label><label>Minutes<input id=am type=number min=0 max=59 value=30></label><label>Starts at<input id=st type=time value="18:00"></label></div>
+<button data-a=addapp>Add device</button></div>
+<div class=box style="${S.apps.length?'':'display:none'}">${S.apps.map(a=>`<div class=row><div class=g><b>${esc(a.name)}</b>${a.shared?' <span class=mut>(shared)</span>':''}<div class=mut>${a.qty} x ${a.watts} W, usually ${f(a.mins)} from ${hm(a.start_min)}</div></div><button class="sm alt" data-a=today data-v=${a.id}>Log today</button>${a.user_id==d.me?`<button class="ghost sm" data-a=delapp data-v=${a.id}>Remove</button>`:''}</div>`).join('')}</div>
+${S.apps.length?`<h3 class=sec>Log a day</h3><div class=box><label>Device<select id=ud>${opt(S.apps.map(a=>[a.id,a.name+(a.shared?' (shared)':'')]))}</select></label>
+<div class=r><label>Day<input id=ux type=date value="${TD()}"></label><label>Starts at<input id=us type=time value="18:00"></label></div>
+<div class=r><label>Hours<input id=uh type=number min=0 max=24 value=1></label><label>Minutes<input id=um type=number min=0 max=59 value=0></label></div><button data-a=addlog>Save usage</button></div>`:''}
+<h3 class=sec>What you logged</h3><div class=box><input type=month id=mo value="${S.mo}" aria-label=Month>${S.use.map(l=>`<div class=row><div class=g><b>${esc(l.name)}</b><div class=mut>${l.day}, ${f(l.mins)} from ${hm(l.start_min)}${l.shared?', shared, logged by '+esc(d.members.find(m=>m.id==l.user_id)?.name||'?'):''}</div></div><span>${(l.watts*l.qty/1000*l.mins/60).toFixed(2)} kWh</span><button class="ghost sm" data-a=dellog data-v=${l.id}>Delete</button></div>`).join('')||'<p class=mut>Nothing logged for '+esc(S.mo)+' yet.</p>'}</div>`},
+bills(d){const names=d.members.map(m=>[m.id,m.emoji+' '+m.name]);return `<h2>Bills</h2><div class=box><div class=r><label>Type<select id=bt>${opt(BT.map(x=>[x,x]))}</select></label><label>Amount in Rs<input id=ba type=number min=1></label></div>
+<div class=r><label>Units (electricity only)<input id=bu type=number min=0></label><label>Who paid<select id=bp>${opt(names,d.me)}</select></label></div><p class=mut>Electricity is split by usage. Gas, Wi-Fi, water and the rest are split equally.</p><button data-a=addbill>Add bill</button></div>
+<div class=box><input type=month id=mo value="${S.mo}" aria-label=Month>${d.bills.map(b=>`<div class=row><div class=g><b>${esc(b.type)}</b> ${PK(b.amount)}<div class=mut>paid by ${esc(d.members.find(m=>m.id==b.paid_by)?.name||'?')}, ${b.mode=='SLAB'?'split by usage':'split equally'}</div></div>${b.paid_by==d.me||d.room.is_admin?`<button class="ghost sm" data-a=delbill data-v=${b.id}>Delete</button>`:''}</div>`).join('')||'<p class=mut>No bills this month yet.</p>'}</div>`},
+crew(d){const mx=Math.max(...d.members.map(m=>m.kwh),1);return `<h2>The crew</h2>${d.members.map(m=>`<div class=box><div class=r style="align-items:center;flex:none">${av(m,52)}<div><b>${esc(m.name)}${m.id==d.me?' (you)':''}</b><div class=mut>${esc(m.bio)||'no bio yet'}</div></div><b style="flex:none">${PK(m.owed)}</b></div>
+<div class=bar style="width:${m.kwh/mx*100}%"></div><p class=mut>${m.kwh.toFixed(1)} kWh logged over ${m.days} day${m.days==1?'':'s'}${d.room.mode!='slab'?', '+m.peak.toFixed(1)+' in peak':''}. ${m.apps.map(a=>esc(a.name)).join(', ')||'No devices logged.'}</p></div>`).join('')}${d.shared.length?`<div class=box><b>Shared devices</b>${d.shared.map(s=>`<div class=row><div class=g>${esc(s.name)}</div><span>${s.kwh.toFixed(1)} kWh, split equally</span></div>`).join('')}</div>`:''}<p class=mut>Shared units nobody logged: ${d.base.toFixed(0)} kWh, split equally.</p>`},
+settle(d){return `<h2>Settle up</h2><div class=box>${d.members.map(m=>{const n=m.paid-m.owed;return `<div class=row>${av(m,36)}<div class=g>${esc(m.name)}<div class=mut>paid ${PK(m.paid)}, owes ${PK(m.owed)}</div></div><b class="${n<0?'neg':'pos'}">${n<0?'-':'+'}${PK(Math.abs(n))}</b></div>`}).join('')}</div>
+<h3 class=sec>${d.transfers.length} transfer${d.transfers.length==1?'':'s'} to clear it all</h3><div class=box>${d.transfers.map(t=>{const f=d.members.find(m=>m.id==t.from),o=d.members.find(m=>m.id==t.to);return `<div class=row>${av(f,36)}<div class=g>${esc(f.name)} pays ${esc(o.name)}<b> ${PK(t.amt)}</b></div><button class="sm ${t.done?'alt':''}" data-a=pay data-v="${esc(t.key)}">${t.done?'Paid':'Pending'}</button></div>`}).join('')||'<p>All square.</p>'}</div><button class=ghost data-a=csv>Download CSV</button>`},
+me(d){const R=d.room,a=R.is_admin?'':'disabled';return `<h2>Me</h2><div class=box><label>Name<input id=pn value="${esc(S.me.name)}" maxlength=30></label><label>Bio<input id=pb value="${esc(S.me.bio)}" maxlength=80 placeholder="night owl, heater enjoyer"></label>
+<b>Emoji</b>${emoPick()}<b>Color</b><div class=emo>${CO.map(c=>`<button type=button class="sw ${S.col==c?'on':''}" data-a=col data-v="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div><button data-a=saveme>Save profile</button></div>
+<h3 class=sec>Room setup</h3><div class=box><p class=mut>Invite code <b style="color:var(--ink);font-size:20px;letter-spacing:2px">${esc(R.code)}</b>${R.is_admin?'':'. Only the room admin can edit these.'}</p>
+<div class=r><label>Room name<input id=c_n value="${esc(R.name)}" ${a}></label><label>Meter<select id=c_p ${a}>${opt([[1,'Single phase'],[3,'Three phase']],R.phase)}</select></label></div>
+<div class=r><label>Billing<select id=c_m ${a}>${opt([['slab','Slabs (price rises with total units)'],['tou','Peak and off-peak (price depends on the hour)'],['both','Slabs and peak together']],R.mode)}</select></label></div>
+<p class=mut id=g_help>${HELP[R.mode]}</p>
+<div id=g_slab style="${dsp(R.mode,'g_slab')}"><label>Slabs (upto:rate, sample values, copy yours from the bill)<input id=c_l value="${esc(R.slabs)}" ${a}></label></div>
+<div id=g_rates style="${dsp(R.mode,'g_rates')}"><div class=r><label>Off-peak Rs per unit<input id=c_o type=number step=.01 value=${R.off_rate} ${a}></label><label>Peak Rs per unit<input id=c_k type=number step=.01 value=${R.peak_rate} ${a}></label></div>
+</div>
+<div id=g_hours style="${dsp(R.mode,'g_hours')}"><div class=r><label>Peak starts<select id=c_s ${a}>${opt(HO,R.ps)}</select></label><label>Peak ends<select id=c_e ${a}>${opt(HO,R.pe)}</select></label></div>
+</div>
+<div id=g_extra style="${dsp(R.mode,'g_extra')}"><label>Extra Rs added to every peak unit (sample value)<input id=c_x type=number step=.01 value=${R.peak_extra} ${a}></label></div>
+${R.is_admin?'<button data-a=savecfg>Save room</button>':''}</div>
+<div class=r><button class=ghost data-a=lv>Leave room</button><button class=ghost data-a=out>Log out</button></div>`}};
+const TABS=[['home','🏠','Home'],['devices','🔌','Devices'],['bills','🧾','Bills'],['crew','👯','Crew'],['settle','💸','Settle'],['me','🙋','Me']];
+function draw(){const a=$('#app');if(!S.tok)return a.innerHTML=authView();if(!S.me)return a.innerHTML='<p>Loading…</p>';if(!S.d)return a.innerHTML=roomView();
+ a.innerHTML=`<div class=top><span class=logo>⚡ SplitHostel</span>${av(S.me,40)}</div>${V[S.tab](S.d)}<nav>${TABS.map(([k,i,l])=>`<button data-a=tab data-v=${k} class="${S.tab==k?'on':''}"><span>${i}</span>${l}</button>`).join('')}</nav>`}
+const v=id=>$('#'+id).value;
+const A={tab:t=>{S.tab=t.dataset.v;draw();scrollTo(0,0)},flip(){S.signup=!S.signup;draw()},emo:t=>{S.emo=t.dataset.v;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b==t))},col:t=>{S.col=t.dataset.v;[...t.parentNode.children].forEach(b=>b.classList.toggle('on',b==t))},
+async auth(){try{const j=await api(S.signup?'/signup':'/login','POST',S.signup?{email:v('em'),password:v('pw'),name:v('nm'),emoji:S.emo}:{email:v('em'),password:v('pw')});S.tok=j.token;sessionStorage.setItem('t',S.tok);await load()}catch(e){if(e)toast(e.message)}},
+out,mk:()=>go(()=>api('/rooms','POST',{name:v('rn')||'My room'})),jn:()=>go(()=>api('/rooms/join','POST',{code:v('jc')})),lv:()=>go(()=>api('/rooms/leave','POST')),
+addapp(){const c=v('cat');go(()=>api('/appliances','POST',{shared:$('#ash').checked,name:v('an').trim()||c,watts:+v('aw'),qty:+v('aq')||1,hours:+v('ah')||0,minutes:+v('am')||0,start:v('st')||'18:00'}),'Device added')},
+delapp:t=>go(()=>api('/appliances/'+t.dataset.v,'DELETE')),
+addlog(){go(()=>api('/usage','POST',{appliance_id:+v('ud'),day:v('ux'),hours:+v('uh')||0,minutes:+v('um')||0,start:v('us')||'18:00'}),'Usage saved')},
+today(t){const a=S.apps.find(x=>x.id==t.dataset.v);go(()=>api('/usage','POST',{appliance_id:a.id,day:TD(),hours:Math.floor(a.mins/60),minutes:a.mins%60,start:String(Math.floor(a.start_min/60)).padStart(2,'0')+':'+String(a.start_min%60).padStart(2,'0')}),'Logged for today')},
+dellog:t=>go(()=>api('/usage/'+t.dataset.v,'DELETE')),
+addbill(){go(()=>api('/bills','POST',{type:v('bt'),amount:+v('ba'),units:+v('bu')||0,paid_by:+v('bp'),month:S.mo}),'Bill added')},
+delbill:t=>go(()=>api('/bills/'+t.dataset.v,'DELETE')),pay:t=>go(()=>api('/settle/'+t.dataset.v,'POST')),
+saveme(){go(()=>api('/me','PUT',{name:v('pn').trim()||S.me.name,bio:v('pb'),emoji:S.emo,color:S.col}),'Profile saved')},
+savecfg(){go(()=>api('/room','PUT',{name:v('c_n'),phase:+v('c_p'),mode:v('c_m'),days:30,peak_extra:+v('c_x'),off_rate:+v('c_o'),peak_rate:+v('c_k'),ps:+v('c_s'),pe:+v('c_e'),slabs:v('c_l').trim()}),'Room saved')},
+csv(){const d=S.d,rows=[['Roommate','kWh','Peak kWh','Owed','Paid','Balance'],...d.members.map(m=>['"'+m.name.replace(/"/g,'""')+'"',m.kwh.toFixed(1),m.peak.toFixed(1),Math.round(m.owed),Math.round(m.paid),Math.round(m.paid-m.owed)])];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='splithostel-'+S.mo+'.csv';a.click()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t)});
+document.addEventListener('change',e=>{if(e.target.id=='c_m'){const m=e.target.value;for(const g in GV(m))$('#'+g).style.display=GV(m)[g]?'':'none';$('#g_help').textContent=HELP[m]}if(e.target.id=='cat')$('#aw').value=CAT.find(c=>c[0]==e.target.value)[1];if(e.target.id=='mo'&&e.target.value){S.mo=e.target.value;load()}});
+// pick up roommates' changes every few seconds, without wiping a form someone is typing in
+setInterval(async()=>{if(!S.tok||!S.d||document.hidden)return;try{const d=await api('/summary?month='+S.mo),t=document.activeElement?.tagName;if(JSON.stringify(d)!==JSON.stringify(S.d)&&t!='INPUT'&&t!='SELECT')await load()}catch(e){}},8000);
+(async()=>{S.emo=EM[0];try{await load()}catch(e){draw()}})();
+</script></body></html>
